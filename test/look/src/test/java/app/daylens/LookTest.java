@@ -36,13 +36,13 @@ public class LookTest {
     v.measure(View.MeasureSpec.makeMeasureSpec(W,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(HH,View.MeasureSpec.EXACTLY)); v.layout(0,0,W,HH);
     clip(v,HH,n,0);
     Bitmap b=Bitmap.createBitmap(W,HH,Bitmap.Config.ARGB_8888); v.draw(new Canvas(b)); try(FileOutputStream o=new FileOutputStream("shots/"+n+".png")){ b.compress(Bitmap.CompressFormat.PNG,100,o);} }
-  void clip(View v,int H,String n,int top){ if(v.getVisibility()!=0) return; if(top+v.getHeight()>H||top<0) System.out.println("CLIPPED "+n+": "+v.getClass().getSimpleName()+" "+top+".."+(top+v.getHeight())+" of "+H);
+  void clip(View v,int H,String n,int top){ if(v.getVisibility()!=0||v instanceof ScrollView&&n.endsWith("-phone")) return; if(top+v.getHeight()>H||top<0) System.out.println("CLIPPED "+n+": "+v.getClass().getSimpleName()+" "+top+".."+(top+v.getHeight())+" of "+H);
     if(v instanceof TextView t && t.getLayout()!=null && t.getLineCount()>0 && t.getLayout().getEllipsisCount(0)>0) System.out.println("ELLIPSIS "+n+": "+t.getText());
     if(v instanceof ViewGroup g) for(int i=0;i<g.getChildCount();i++) clip(g.getChildAt(i),H,n,top+g.getChildAt(i).getTop()); }
   void all(String tag) throws Exception { Activity a=Robolectric.buildActivity(Activity.class).create().get(); int[][] z={{56,56},{68,68},{124,56},{154,68}};
     for(int i=0;i<4;i++){ FrameLayout f=new FrameLayout(a); f.setBackgroundColor(0xFF3B4A5C); f.addView(Widgets.lock(c,i<2).apply(a,f)); shot(f,z[i][0],z[i][1],tag+"-lock"+i); }
     { FrameLayout f=new FrameLayout(a); f.setBackgroundColor(0xFF3B4A5C); LayoutInflater.from(a).inflate(R.layout.lock_rectangle_preview,f); shot(f,154,68,tag+"-lockpre"); }
-    { var gc=Robolectric.buildActivity(GlanceActivity.class).setup(); var g=gc.get(); View v=g.findViewById(R.id.glance_root); ((ViewGroup)v.getParent()).removeView(v); v.setBackgroundColor(0xFF3B4A5C); shot(v,392,640,tag+"-glance"); gc.pause().stop().destroy(); }
+    { var gc=Robolectric.buildActivity(GlanceActivity.class).setup(); var g=gc.get(); View v=g.findViewById(R.id.glance_root); ((ViewGroup)v.getParent()).removeView(v); v.setBackgroundColor(0xFF3B4A5C); shot(v,392,850,tag+"-glance-phone"); shot(v,392,1120,tag+"-glance"); gc.pause().stop().destroy(); }
     int[][] real={{150,95},{160,135},{270,95},{270,135},{270,180},{270,300},{345,390}};
     for(int i=0;i<7;i++){ FrameLayout f=new FrameLayout(a); f.addView(Widgets.home(c,Widgets.HOME[i]).apply(a,f)); shot(f,real[i][0],real[i][1],tag+"-home"+i); }
     FrameLayout f=new FrameLayout(a); f.addView(Widgets.home(c,Widgets.HOME[5]).apply(a,f)); shot(f,345,310,tag+"-std"); }
@@ -57,6 +57,10 @@ public class LookTest {
   @Test public void lockTap() throws Exception { c=RuntimeEnvironment.getApplication(); Activity a=Robolectric.buildActivity(Activity.class).create().get(); var app=org.robolectric.Shadows.shadowOf((android.app.Application)c);
     for(boolean on:new boolean[]{true,false}) for(boolean k:new boolean[]{true,false}){ Store.prefs(c).edit().putBoolean("glance",on).commit(); FrameLayout f=new FrameLayout(a); f.addView(Widgets.lock(c,k).apply(a,f)); f.findViewById(R.id.lock_root).performClick(); Assert.assertEquals((on?GlanceActivity.class:MainActivity.class).getName(),app.getNextStartedActivity().getComponent().getClassName()); }
     var g=Robolectric.buildActivity(GlanceActivity.class).setup().get(); g.findViewById(R.id.glance_card).performClick(); Assert.assertFalse(g.isFinishing()); g.findViewById(R.id.glance_open).performClick(); Assert.assertTrue(g.isFinishing()); }
+  @Test public void glanceDetails() throws Exception { c=RuntimeEnvironment.getApplication(); fill(); var g=Robolectric.buildActivity(GlanceActivity.class).setup().get();
+    Assert.assertEquals(5,((ViewGroup)g.findViewById(R.id.apps)).getChildCount()); String[] want={"Screen time","Opens","Sleep","Steps","Calories","Active"};
+    for(int i=0;i<6;i++){ ((ViewGroup)g.findViewById(R.id.picks)).getChildAt(i).performClick(); View v=((ViewGroup)g.findViewById(R.id.chart)).getChildAt(0); Assert.assertTrue(v instanceof Chart); Assert.assertTrue(""+v.getContentDescription(),(""+v.getContentDescription()).startsWith(want[i])); }
+    var o=new java.util.ArrayList<TextView>(); texts(g.findViewById(R.id.glance_root),o); for(TextView t:o) Assert.assertFalse(t.getText().toString().toLowerCase().contains("mood")); Assert.assertFalse(g.isFinishing()); }
   @Test public void health() throws Exception { c=RuntimeEnvironment.getApplication(); LocalDate t=LocalDate.now(); JSONObject d=new JSONObject();
     Assert.assertEquals("\u2013",Widgets.healthNumbers(c,d)[3]); Assert.assertEquals("\u2013",Widgets.healthNumbers(c,d)[2]);
     d.put("exercise",30*M).put("activeCalories",412); Assert.assertEquals("30m",Widgets.healthNumbers(c,d)[3]); Store.update(c,t,q->q.put("activeCalories",412)); Assert.assertEquals("412",Widgets.healthNumbers(c,d)[2]);

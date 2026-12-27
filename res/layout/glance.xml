@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/glance_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#99000000" android:contentDescription="Close">
-    <LinearLayout android:id="@+id/glance_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:layout_marginHorizontal="24dp" android:background="@drawable/card_bg" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="22dp" android:paddingBottom="8dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/glance_root" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true" android:background="#99000000" android:contentDescription="Close">
+    <ScrollView android:id="@+id/glance_scroll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:layout_marginHorizontal="20dp" android:layout_marginVertical="40dp" android:background="@drawable/card_bg" android:clipToOutline="true" android:scrollbars="none">
+    <LinearLayout android:id="@+id/glance_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="22dp" android:paddingBottom="8dp">
         <LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><LinearLayout  android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                 <TextView android:id="@+id/total" style="@style/Value" android:layout_marginEnd="6dp" android:layout_width="match_parent" android:layout_height="46dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="38sp" android:autoSizeStepGranularity="1sp" android:gravity="bottom"/>
                 <TextView  style="@style/Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="screen time"/>
@@ -9,6 +10,17 @@
                 <TextView  style="@style/Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="opens"/>
             </LinearLayout></LinearLayout>
         <ImageView android:id="@+id/band" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="14dp" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+        <LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal"><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/checks" style="@style/Value" android:layout_width="match_parent" android:layout_height="23dp" android:gravity="bottom"/>
+                    <TextView style="@style/Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="quick checks"/>
+                </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/autopilot" style="@style/Value" android:layout_width="match_parent" android:layout_height="23dp" android:gravity="bottom"/>
+                    <TextView style="@style/Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="autopilot opens"/>
+                </LinearLayout></LinearLayout>
+        <ImageView android:id="@+id/split" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="24dp" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+        <LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal"><TextView android:id="@+id/growth" style="@style/Small" android:textSize="14sp" android:textColor="@color/ink" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+            <TextView android:id="@+id/feed" style="@style/Small" android:textSize="14sp" android:textColor="@color/ink" android:layout_width="wrap_content" android:layout_height="wrap_content"/></LinearLayout>
+        <LinearLayout android:id="@+id/apps" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical"/>
         <LinearLayout android:layout_marginTop="24dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><LinearLayout  android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                 <TextView android:id="@+id/h_sleep" style="@style/Value" android:layout_marginEnd="4dp" android:layout_width="match_parent" android:layout_height="23dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="1sp" android:gravity="bottom"/>
                 <TextView  style="@style/Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="sleep"/>
@@ -23,6 +35,10 @@
                 <TextView  style="@style/Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="active"/>
             </LinearLayout></LinearLayout>
         <ImageView android:id="@+id/night" android:layout_width="match_parent" android:layout_height="76dp" android:layout_marginTop="14dp" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Last 7 days" android:textColor="@color/ink" android:textSize="18sp" android:fontFamily="sans-serif-medium" android:accessibilityHeading="true"/>
+        <GridLayout android:id="@+id/picks" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:columnCount="3"/>
+        <FrameLayout android:id="@+id/chart" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"/>
         <TextView android:id="@+id/glance_open" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_gravity="center_horizontal" android:layout_marginTop="8dp" android:gravity="center" android:paddingHorizontal="20dp" android:text="Open Daylens" android:textColor="@color/mark" android:textSize="15sp" android:fontFamily="sans-serif-medium"/>
     </LinearLayout>
+    </ScrollView>
 </FrameLayout>

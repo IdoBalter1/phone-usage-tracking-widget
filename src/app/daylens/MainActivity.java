@@ -161,8 +161,8 @@ public class MainActivity extends Activity {
             Widgets.draw(this);
         });
         page.addView(s, new LinearLayout.LayoutParams(-1, -2));
-        note("Anyone holding your phone can then see your screen time and health numbers. App names and mood "
-                + "never show there.");
+        note("Anyone holding your phone can then see your screen time, top apps and health numbers. "
+                + "Mood never shows there.");
         heading("Home screen");
         text("Touch and hold the home screen and tap Widgets, or use this button.", 15, R.color.ink);
         addWidget(PhoneWidget.class, "Add widget");
