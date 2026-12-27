@@ -1,0 +1,17 @@
+# Signing key and its password: never commit these
+*.keystore
+*.jks
+keystore.pass
+.env
+.env.*
+local.properties
+
+# Build output
+build/
+.gradle/
+*.apk
+*.idsig
+*.zip
+test/look/shots/
+test/look/sheet-*.png
+__pycache__/

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#17212B</color>
+    <color name="muted">#5B6875</color>
+    <color name="track">#EDF1F5</color>
+    <color name="track_past">#D9E0E7</color>
+    <color name="mark">#2F5D8C</color>
+    <color name="learn">#008A4E</color>
+    <color name="create">#3A5FD9</color>
+    <color name="connect">#B87A00</color>
+    <color name="scroll">#D13A5C</color>
+    <color name="other">#A7B2BD</color>
+    <color name="sleep_deep">#2C3F78</color>
+    <color name="sleep_light">#8EA5DA</color>
+    <color name="sleep_rem">#3F9A96</color>
+    <color name="sleep_awake">#D99A45</color>
+</resources>

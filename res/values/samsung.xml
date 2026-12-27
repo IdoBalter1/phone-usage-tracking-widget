@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Read by One UI to list a widget for the lock screen. Samsung does not document these.
+     widgetSize: 1 is a circle (1x1), 2 a rectangle (2x1), 3 both. widgetStyle 2: one color, follows the clock.
+     targetHost 6: lock screen and always-on display. -->
+<resources>
+    <attr name="targetHost" format="integer" />
+    <attr name="widgetSize" format="integer" />
+    <attr name="widgetStyle" format="integer" />
+    <attr name="initialLayoutTiny" format="reference" />
+    <attr name="previewLayoutTiny" format="reference" />
+    <attr name="initialLayoutSmall" format="reference" />
+    <attr name="previewLayoutSmall" format="reference" />
+</resources>

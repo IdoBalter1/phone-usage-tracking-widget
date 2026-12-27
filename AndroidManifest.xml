@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="app.daylens"
+    android:versionCode="6"
+    android:versionName="1.5">
+
+    <!-- android.health.connect is part of the system from Android 14 on. -->
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <!-- There is deliberately no INTERNET permission: data cannot leave the phone. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVITY_INTENSITY" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
+    <!-- Needed to show the names of the apps in the usage list. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_app"
+        android:label="Daylens"
+        android:theme="@style/AppTheme">
+
+        <!-- singleTask: there is one page, so a tap on the widget never stacks a second one under Back. -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Shows over the lock screen, by the person's choice in Settings. In a task of its own, so that Back
+             leads to the lock screen and never into the app. -->
+        <activity android:name=".GlanceActivity" android:exported="false" android:showWhenLocked="true"
+            android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="singleTask"
+            android:theme="@style/GlanceTheme" />
+
+        <!-- Health Connect only grants access to apps that explain their use of the data. -->
+        <activity-alias
+            android:name=".HealthPrivacyActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <receiver android:name=".PhoneWidget" android:exported="false" android:label="Daylens">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/phone_widget" />
+        </receiver>
+
+        <!-- For the widget row under the clock on Samsung lock screens. -->
+        <receiver android:name=".PhoneLockWidget" android:exported="true" android:label="Daylens">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lock_rectangle" />
+            <meta-data android:name="samsung.appwidget.monotone.info" android:resource="@xml/lock_rectangle_samsung" />
+        </receiver>
+
+        <receiver android:name=".DialLockWidget" android:exported="true" android:label="Daylens small">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lock_circle" />
+            <meta-data android:name="samsung.appwidget.monotone.info" android:resource="@xml/lock_circle_samsung" />
+        </receiver>
+
+        <service
+            android:name=".RefreshJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>

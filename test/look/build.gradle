@@ -1,0 +1,39 @@
+// Runs the app in a simulated Android and draws every widget size to shots/. Run ../../build.sh first, then:
+//   gradle cleanTest test && python3 sheets.py      (cleanTest, because Gradle misses changes to layouts only)
+plugins { id 'java' }
+def app = file('../..')
+def sdk = files("${System.getenv('ANDROID_HOME') ?: '/opt/android-sdk'}/platforms/android-36/android.jar")
+def central = 'https://maven-central.storage-download.googleapis.com/maven2'
+repositories {
+    google { content { includeGroupByRegex 'androidx.*'; includeGroupByRegex 'com\\.android.*' } }
+    maven { url central }
+}
+configurations { aar }
+sourceSets { main { java.srcDirs = ["$app/src", "$app/build/gen"] } }
+dependencies {
+    compileOnly sdk
+    testCompileOnly sdk
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'androidx.lifecycle:lifecycle-common:2.3.1'
+    aar 'androidx.test:monitor:1.7.2@aar'
+    aar 'androidx.tracing:tracing:1.1.0@aar'
+}
+def config = tasks.register('config') {
+    def dir = layout.buildDirectory.dir('config'); outputs.dir dir
+    doLast {
+        def f = dir.get().file('com/android/tools/test_config.properties').asFile; f.parentFile.mkdirs()
+        f.text = "android_merged_manifest=$app/AndroidManifest.xml\n" +
+                "android_resource_apk=$app/build/base.apk\nandroid_custom_package=app.daylens\n"
+    }
+}
+test {
+    dependsOn config
+    classpath += files(config) + files({ configurations.aar.collect { zipTree(it).matching { include 'classes.jar' } } }) + sdk
+    doFirst { file('shots').mkdirs() }
+    systemProperty 'robolectric.dependency.repo.url', central
+    systemProperty 'robolectric.dependency.repo.id', 'mirror'
+    maxHeapSize = '3g'
+    testLogging { exceptionFormat = 'full'; events 'passed', 'failed'; showStandardStreams = true }
+    jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED', '--add-opens=java.base/java.util=ALL-UNNAMED'
+}
