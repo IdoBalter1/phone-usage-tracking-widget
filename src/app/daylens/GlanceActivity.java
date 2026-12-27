@@ -21,6 +21,8 @@ import org.json.JSONObject;
 public class GlanceActivity extends Activity {
     private static final int TOP_APPS = 5, DAYS = 7;
     private static final String[] PICKS = {"Screen time", "Opens", "Sleep", "Steps", "Calories", "Active"};
+    /** When the card last came up, in time since the phone started. */
+    static volatile long shownAt = -1;
     private int pick;
 
     @Override protected void onCreate(Bundle state) {
@@ -34,6 +36,7 @@ public class GlanceActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         MainActivity.visible = true;
+        shownAt = android.os.SystemClock.elapsedRealtime();
         fill();
         Refresher.start(this, () -> runOnUiThread(() -> {
             if (!isDestroyed()) fill();

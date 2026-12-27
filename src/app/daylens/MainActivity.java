@@ -159,10 +159,12 @@ public class MainActivity extends Activity {
         s.setOnCheckedChangeListener((v, on) -> {
             Store.prefs(this).edit().putBoolean("glance", on).apply();
             Widgets.draw(this);
+            build();
         });
         page.addView(s, new LinearLayout.LayoutParams(-1, -2));
         note("Anyone holding your phone can then see your screen time, top apps and health numbers. "
                 + "Mood never shows there.");
+        if (glance) note(lastTap());
         heading("Home screen");
         text("Touch and hold the home screen and tap Widgets, or use this button.", 15, R.color.ink);
         addWidget(PhoneWidget.class, "Add widget");
@@ -173,6 +175,20 @@ public class MainActivity extends Activity {
         text("Daylens reads your app activity, steps, sleep, calories, workouts and heart rate to show them to you here and in its "
                 + "widgets. It has no internet access, so nothing leaves this phone. Uninstalling it deletes "
                 + "its history.", 15, R.color.muted);
+    }
+
+    /** What came of the last tap on the lock screen widget, since that depends on the phone. */
+    private String lastTap() {
+        long at = Store.prefs(this).getLong("tapAt", 0);
+        if (at == 0) return "Last tap: none has reached Daylens yet.";
+        String when = "Last tap: " + android.text.format.DateUtils.formatDateTime(this, at,
+                android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME
+                        | android.text.format.DateUtils.FORMAT_ABBREV_ALL) + ". ";
+        return when + switch (Store.prefs(this).getString("tapResult", "")) {
+            case LockTap.CARD -> "The card opened over the lock screen.";
+            case LockTap.PAGE -> "The phone blocked the card, so the widget turned a page.";
+            default -> "The phone was already unlocked when the tap arrived.";
+        };
     }
 
     private int days() {
@@ -228,6 +244,11 @@ public class MainActivity extends Activity {
                 if (i.resolveActivity(getPackageManager()) == null) i.setData(null);
                 startActivity(i);
             });
+        }
+        if (Store.prefs(this).getBoolean("glance", true) && !Settings.canDrawOverlays(this)) {
+            text("To open the breakdown on your lock screen with no PIN, let Daylens appear on top.", 15, R.color.ink);
+            button("Allow on lock screen", v -> startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()))));
         }
         List<String> missing = new ArrayList<>();
         for (String p : Health.ALL) {

@@ -30,6 +30,9 @@ final class Widgets {
     static final long MIN_APP_MS = 5 * 60_000;
     private static final int[] MOODS = {R.id.mood1, R.id.mood2, R.id.mood3, R.id.mood4, R.id.mood5};
 
+    private static final int[] LOCK_NAMES = {R.id.lock_name1, R.id.lock_name2, R.id.lock_name3},
+            LOCK_VALUES = {R.id.lock_value1, R.id.lock_value2, R.id.lock_value3};
+
     private Widgets() {}
 
     static void draw(Context c) {
@@ -135,20 +138,45 @@ final class Widgets {
     static RemoteViews lock(Context c, boolean small) {
         LocalDate today = LocalDate.now();
         JSONObject d = Store.day(c, today);
-        RemoteViews v = new RemoteViews(c.getPackageName(), small ? R.layout.lock_circle : R.layout.lock_rectangle);
-        v.setTextViewText(R.id.lock_value, Fmt.duration(d.optLong("total")));
-        v.setTextViewText(R.id.lock_label, number(d.optLong("opens")) + " opens");
-        v.setImageViewBitmap(R.id.lock_band, Art.lockBand(c, small ? 44 : 136, small ? 6 : 9,
+        boolean glance = Store.prefs(c).getBoolean("glance", true);
+        int page = glance ? LockTap.page(c) : 0;
+        RemoteViews v = new RemoteViews(c.getPackageName(), small ? R.layout.lock_circle
+                : page == 0 ? R.layout.lock_rectangle : R.layout.lock_lines);
+        if (page > 0) {
+            String[][] lines = lockPage(c, d, page);
+            for (int i = 0; i < (small ? 1 : LOCK_NAMES.length); i++) {
+                v.setTextViewText(small ? R.id.lock_label : LOCK_NAMES[i], lines[i][0]);
+                v.setTextViewText(small ? R.id.lock_value : LOCK_VALUES[i], lines[i][1]);
+            }
+        } else {
+            v.setTextViewText(R.id.lock_value, Fmt.duration(d.optLong("total")));
+            v.setTextViewText(R.id.lock_label, number(d.optLong("opens")) + " opens");
+            if (!small) v.setTextViewText(R.id.lock_sleep, d.has("asleep")
+                    ? Fmt.duration(d.optLong("asleep")) + " sleep" : "screen time today");
+        }
+        if (small || page == 0) v.setImageViewBitmap(R.id.lock_band, Art.lockBand(c, small ? 44 : 136, small ? 6 : 9,
                 d.optJSONArray("sessions"), Refresher.start(today), Refresher.start(today.plusDays(1)),
                 System.currentTimeMillis()));
-        if (!small) v.setTextViewText(R.id.lock_sleep, d.has("asleep")
-                ? Fmt.duration(d.optLong("asleep")) + " sleep" : "screen time today");
-        // GlanceActivity may show over the lock screen. The app itself asks for an unlock.
-        v.setOnClickPendingIntent(R.id.lock_root, Store.prefs(c).getBoolean("glance", true)
-                ? PendingIntent.getActivity(c, 2, new Intent(c, GlanceActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+        // A message, not a screen: Samsung asks for an unlock before a widget opens a screen.
+        v.setOnClickPendingIntent(R.id.lock_root, glance
+                ? PendingIntent.getBroadcast(c, 2, new Intent(c, LockTap.class)
+                        .addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_IMMUTABLE)
                 : open(c, MainActivity.PHONE));
         return v;
+    }
+
+    /** Three lines, a name and a number each: top apps, health, habits. */
+    private static String[][] lockPage(Context c, JSONObject d, int page) {
+        String[] h = healthNumbers(c, d);
+        if (page == 2) return new String[][] {{"sleep", h[0]}, {"steps", h[1]}, {"kcal", h[2]}};
+        if (page == 3) return new String[][] {{"quick checks", number(d.optLong("checks"))},
+                {"feed", Fmt.duration(Store.groupMs(c, d, "scroll"))}, {"active", h[3]}};
+        String[][] out = {{"no top apps yet", ""}, {"", ""}, {"", ""}};
+        List<String> top = topApps(d);
+        for (int i = 0; i < Math.min(out.length, top.size()); i++) {
+            out[i] = new String[] {Phone.label(c, top.get(i)), Fmt.duration(appMs(d, top.get(i)))};
+        }
+        return out;
     }
 
     /** Four numbers that the widget and the lock screen card share. */
